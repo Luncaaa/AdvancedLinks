@@ -1,4 +1,4 @@
 dependencies {
-    compileOnly("com.velocitypowered:velocity-api:4.4.1-SNAPSHOT")
+    compileOnly("com.velocitypowered:velocity-api:3.5.1")
     implementation(project(":common"))
 }

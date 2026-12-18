@@ -1,3 +1,5 @@
+import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+
 plugins {
     id("java")
     id("shared")
@@ -39,6 +41,17 @@ allprojects {
 subprojects {
     base {
         archivesName.set("${modName}-${project.name}")
+    }
+
+    /* Should fix compatibiliy errors with other mods or plugins that use Adventure */
+    plugins.withId("com.gradleup.shadow") {
+        tasks.withType<ShadowJar>().configureEach {
+            duplicatesStrategy = DuplicatesStrategy.INCLUDE
+            mergeServiceFiles()
+            if (project.path != ":plugin") {
+                relocate("net.kyori", "shaded.net.kyori")
+            }
+        }
     }
 
     repositories {
