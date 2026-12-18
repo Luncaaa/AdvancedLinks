@@ -16,8 +16,8 @@ dependencies {
 
     compileOnly("org.spigotmc:spigot-api:1.21-R0.1-SNAPSHOT")
     compileOnly("net.md-5:bungeecord-api:1.21-R0.5-SNAPSHOT")
-    compileOnly("com.velocitypowered:velocity-api:4.4.1-SNAPSHOT")
-    annotationProcessor("com.velocitypowered:velocity-api:4.4.1-SNAPSHOT")
+    compileOnly("com.velocitypowered:velocity-api:3.5.1")
+    annotationProcessor("com.velocitypowered:velocity-api:3.5.1")
 }
 
 tasks {
@@ -87,7 +87,7 @@ hangarPublish {
 
             velocity {
                 jar = tasks.shadowJar.flatMap { it.archiveFile }
-                platformVersions = listOf("4.4.1")
+                platformVersions = listOf("3.5.1")
             }
         }
     }
