@@ -15,7 +15,8 @@ include(
     "mod:v1_21:fabric",
     "mod:v1_21:neoforge",
 
-    "mod:v26_x"
+    "mod:v26_1_3",
+    "mod:v26_4"
 )
 
 pluginManagement {

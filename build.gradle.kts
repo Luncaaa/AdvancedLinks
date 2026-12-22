@@ -89,6 +89,7 @@ tasks {
         dependsOn(":plugin:publishToSites")
         dependsOn(":mod:v1_21:fabric:publishMods")
         dependsOn(":mod:v1_21:neoforge:publishMods")
-        dependsOn(":mod:v26_x:publishMods")
+        dependsOn(":mod:v26_1_3:publishMods")
+        dependsOn(":mod:v26_4:publishMods")
     }
 }

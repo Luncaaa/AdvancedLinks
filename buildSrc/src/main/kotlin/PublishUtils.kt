@@ -1,7 +1,7 @@
 import groovy.json.JsonSlurper
 import java.net.URI
 
-data class ReleaseData(val name: String, val body: String, val versions: List<String>, val versions26: List<String>, val modrinthId: String = "gtWDB9au", val curseId: String = "1460993")
+data class ReleaseData(val name: String, val body: String, val versions: List<String>, val versions26: List<String>, val versions264: List<String>, val modrinthId: String = "gtWDB9au", val curseId: String = "1460993")
 
 fun getReleaseData(version: Any): ReleaseData {
     val supportedVersions = listOf(
@@ -12,6 +12,10 @@ fun getReleaseData(version: Any): ReleaseData {
 
     val supportedVersions26 = listOf(
         "26.1", "26.1.1", "26.1.2", "26.2", "26.3"
+    )
+
+    val supportedversions264 = listOf(
+        "26.4", "26.4.1"
     )
 
     try {
@@ -26,8 +30,8 @@ fun getReleaseData(version: Any): ReleaseData {
             .replace("\r", "\n")
             .replace("\n", "  \n")
 
-        return ReleaseData(name, "# $name\n$formattedBody", supportedVersions, supportedVersions26)
+        return ReleaseData(name, "# $name\n$formattedBody", supportedVersions, supportedVersions26, supportedversions264)
     } catch (_: Exception) {
-        return ReleaseData("Release $version", "Changelog not found for tag: $version", supportedVersions, supportedVersions26)
+        return ReleaseData("Release $version", "Changelog not found for tag: $version", supportedVersions, supportedVersions26, supportedversions264)
     }
 }
