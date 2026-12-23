@@ -50,34 +50,20 @@ body:
       label: Server Software
       options:
         - Fabric
+        - Forge
         - NeoForge
         - Velocity
         - BungeeCord
-        - Purpur
         - Paper
         - Spigot
-        - Bukkit
         - Other
     validations:
       required: true
-  - type: dropdown
+  - type: input
     id: minecraft-version
     attributes:
-      label: Minecraft version
-      options:
-        - "3.5.0 (Velocity)"
-        - "1.21"
-        - "1.21.1"
-        - "1.21.2"
-        - "1.21.3"
-        - "1.21.4"
-        - "1.21.5"
-        - "1.21.6"
-        - "1.21.7"
-        - "1.21.8"
-        - "1.21.9"
-        - "1.21.10"
-        - "1.21.11"
+      label: Minecraft or proxy version
+      placeholder: "1.21"
     validations:
       required: true
   # - type: dropdown
