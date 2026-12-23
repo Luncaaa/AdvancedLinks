@@ -4,89 +4,62 @@ plugins {
     id("com.gradleup.shadow")
 }
 
-val modId = project.property("mod_id") as String
-val modName = project.property("mod_name") as String
-val modDescription = project.property("mod_description") as String
-val modLicense = project.property("mod_license") as String
-val fabricLoaderVersion = project.property("fabric_loader_version") as String
-val fabricVersion = project.property("fabric_version") as String
-val mcVersion = project.property("minecraft_version") as String
-val mcVersionRange = project.property("minecraft_version_range") as String
-val papiVersion = project.property("placeholder_api_version") as String
-val neoVersion = project.property("neo_version") as String
+fun prop(name: String) = project.property(name) as String
+val modId = prop("mod_id")
 
 base {
-    archivesName.set("${modName}-mod-26.1-26.3")
-}
-
-sourceSets {
-    val main = getByName("main")
-
-    create("fabric") {
-        compileClasspath += main.output
-        runtimeClasspath += main.output
-        compileClasspath += files(provider { main.compileClasspath })
-        runtimeClasspath += files(provider { main.runtimeClasspath })
-    }
-
-    create("neoforge") {
-        compileClasspath += main.output
-        runtimeClasspath += main.output
-        compileClasspath += files(provider { main.compileClasspath })
-        runtimeClasspath += files(provider { main.runtimeClasspath })
-    }
+    archivesName.set("${prop("mod_name")}-mod-26.1-26.3")
 }
 
 repositories {
     maven("https://maven.fabricmc.net/")
     maven("https://maven.neoforged.net/releases")
+    maven("https://maven.minecraftforge.net/") {
+        content { includeGroup("net.minecraftforge") }
+    }
 }
 
 neoForge {
-    version = neoVersion
+    version = prop("neo_version")
 
     mods {
         create(modId) {
             sourceSet(sourceSets.main.get())
-            sourceSet(sourceSets["neoforge"])
         }
     }
 }
 
 dependencies {
-    compileOnly(project(":common"))
-    "fabricImplementation"(project(":common"))
-    "neoforgeImplementation"(project(":common"))
-
-    compileOnly("net.fabricmc:fabric-loader:$fabricLoaderVersion")
-    compileOnly("net.fabricmc.fabric-api:fabric-api:$fabricVersion")
-    "fabricImplementation"("net.fabricmc:fabric-loader:$fabricLoaderVersion")
-    "fabricImplementation"("net.fabricmc.fabric-api:fabric-api:$fabricVersion")
-
-    implementation("eu.pb4:placeholder-api:${papiVersion}")
-
+    implementation(project(":common"))
     shadowBundle(project(":common"))
+
+    compileOnly("net.fabricmc:fabric-loader:${prop("loader_version")}")
+    compileOnly("net.fabricmc.fabric-api:fabric-api:${prop("fabric_version")}")
+    implementation("eu.pb4:placeholder-api:${prop("placeholder_api_version")}")
+
+    val forge = prop("forge_full_version")
+    compileOnly("net.minecraftforge:forge:$forge:universal") { isTransitive = false }
+    compileOnly("net.minecraftforge:fmlcore:$forge") { isTransitive = false }
+    compileOnly("net.minecraftforge:fmlloader:$forge") { isTransitive = false }
+    compileOnly("net.minecraftforge:javafmllanguage:$forge") { isTransitive = false }
+    compileOnly("net.minecraftforge:eventbus:7.0.7") { isTransitive = false }
+    compileOnly("net.minecraftforge:forgespi:8.0.0") { isTransitive = false }
 }
 
 tasks {
     processResources {
-        inputs.property("version", project.version)
+        val props = listOf(
+            "mod_id", "mod_name", "mod_description", "mod_license",
+            "minecraft_version_range", "neo_version", "forge_version",
+            "fabric_version", "loader_version", "placeholder_api_version"
+        ).associateWith { prop(it) } + mapOf(
+            "version" to project.version.toString()
+        )
 
-        filesMatching(listOf("fabric.mod.json", "META-INF/neoforge.mods.toml")) {
-            expand(
-                mapOf(
-                    "version" to inputs.properties["version"],
-                    "loader_version" to fabricLoaderVersion,
-                    "fabric_version" to fabricVersion,
-                    "neo_version" to neoVersion,
-                    "minecraft_version_range" to mcVersionRange,
-                    "placeholder_api_version" to papiVersion,
-                    "mod_id" to modId,
-                    "mod_name" to modName,
-                    "mod_description" to modDescription,
-                    "mod_license" to modLicense
-                )
-            )
+        inputs.properties(props)
+
+        filesMatching(listOf("fabric.mod.json", "META-INF/neoforge.mods.toml", "META-INF/mods.toml")) {
+            expand(props)
         }
     }
 
@@ -95,30 +68,26 @@ tasks {
         options.release = 25
     }
 
-    val commonProject = project(":common")
-
     jar {
-        from(sourceSets["neoforge"].output)
-        from(sourceSets["fabric"].output)
-        from(commonProject.sourceSets["main"].output)
         archiveClassifier.set("raw")
-        from("LICENSE") { rename { "${it}_$modId" } }
+        destinationDirectory.set(layout.buildDirectory.dir("devlibs"))
+
         manifest {
             attributes("Automatic-Module-Name" to "$group.$modId")
         }
     }
 
     shadowJar {
-        dependsOn(jar)
-        from(zipTree(jar.flatMap { it.archiveFile }))
-        configurations = listOf(project.configurations.named("shadowBundle").get())
-
-        exclude("com/google/**", "org/jspecify/**")
-        mergeServiceFiles()
-        relocate("net.kyori", "shaded.net.kyori")
-
         archiveClassifier.set("")
         destinationDirectory.set(rootProject.layout.buildDirectory.dir("libs"))
+        configurations = listOf(project.configurations.named("shadowBundle").get())
+        from("LICENSE") {
+            rename { "${it}_$modId" }
+        }
+
+        exclude("com/google/**", "org/jspecify/**")
+        relocate("net.kyori", "shaded.net.kyori")
+        mergeServiceFiles()
     }
 
     build {
@@ -132,7 +101,7 @@ publishMods {
     displayName = data.name
     changelog = data.body
     type = STABLE
-    modLoaders.addAll("fabric", "quilt", "neoforge")
+    modLoaders.addAll("fabric", "quilt", "neoforge", "forge")
 
     modrinth {
         accessToken = System.getenv("MODRINTH_TOKEN")
