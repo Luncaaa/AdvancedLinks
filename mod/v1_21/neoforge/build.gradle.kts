@@ -31,20 +31,19 @@ dependencies {
 
 tasks {
     processResources {
-        inputs.property("version", project.version)
+        val props = mapOf(
+            "version" to project.version.toString(),
+            "neo_version" to neoVersion,
+            "minecraft_version_range" to mcVersionRange,
+            "mod_id" to modId,
+            "mod_name" to modName,
+            "mod_description" to modDescription,
+            "mod_license" to modLicense
+        )
+        inputs.properties(props)
 
         filesMatching("META-INF/neoforge.mods.toml") {
-            expand(
-                mapOf(
-                    "version" to inputs.properties["version"],
-                    "neo_version" to neoVersion,
-                    "minecraft_version_range" to mcVersionRange,
-                    "mod_id" to modId,
-                    "mod_name" to modName,
-                    "mod_description" to modDescription,
-                    "mod_license" to modLicense
-                )
-            )
+            expand(props)
         }
     }
 

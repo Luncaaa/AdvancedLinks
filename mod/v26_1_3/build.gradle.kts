@@ -81,8 +81,10 @@ tasks {
         archiveClassifier.set("")
         destinationDirectory.set(rootProject.layout.buildDirectory.dir("libs"))
         configurations = listOf(project.configurations.named("shadowBundle").get())
+        // Use local variable to prevent script reference and make shadowJar work with Gradle configuration cache.
+        val licenseSuffix = modId
         from("LICENSE") {
-            rename { "${it}_$modId" }
+            rename { "${it}_$licenseSuffix" }
         }
 
         exclude("com/google/**", "org/jspecify/**")

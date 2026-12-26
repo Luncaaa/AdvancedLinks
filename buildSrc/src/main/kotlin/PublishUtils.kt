@@ -1,6 +1,3 @@
-import groovy.json.JsonSlurper
-import java.net.URI
-
 data class ReleaseData(val name: String, val body: String, val versions: List<String>, val versions26: List<String>, val versions264: List<String>, val modrinthId: String = "gtWDB9au", val curseId: String = "1460993")
 
 fun getReleaseData(version: Any): ReleaseData {
@@ -18,20 +15,14 @@ fun getReleaseData(version: Any): ReleaseData {
         "26.4", "26.4.1"
     )
 
-    try {
-        val url = "https://api.github.com/repos/Luncaaa/AdvancedLinks/releases/tags/$version"
-        val api = URI(url).toURL().readText()
-        val json = JsonSlurper().parseText(api) as Map<*, *>
+    val name = System.getenv("RELEASE_NAME")?.takeIf { it.isNotBlank() } ?: "Release $version"
+    val rawBody = System.getenv("RELEASE_BODY")?.takeIf { it.isNotBlank() }
+    val body = rawBody
+        ?.replace("\r\n", "\n")
+        ?.replace("\r", "\n")
+        ?.replace("\n", "  \n")
+        ?.let { "# $name\n$it" }
+        ?: "No changelog available for $version"
 
-        val name = json["name"] as String
-        val rawBody = json["body"] as String
-
-        val formattedBody = rawBody.replace("\r\n", "\n")
-            .replace("\r", "\n")
-            .replace("\n", "  \n")
-
-        return ReleaseData(name, "# $name\n$formattedBody", supportedVersions, supportedVersions26, supportedversions264)
-    } catch (_: Exception) {
-        return ReleaseData("Release $version", "Changelog not found for tag: $version", supportedVersions, supportedVersions26, supportedversions264)
-    }
+    return ReleaseData(name, body, supportedVersions, supportedVersions26, supportedversions264)
 }

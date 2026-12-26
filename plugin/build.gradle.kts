@@ -22,16 +22,15 @@ dependencies {
 
 tasks {
     processResources {
-        inputs.property("version", project.version)
+        val props = mapOf(
+            "version" to project.version.toString(),
+            "name" to modName,
+            "description" to modDescription
+        )
+        inputs.properties(props)
 
         filesMatching(listOf("plugin.yml", "paper-plugin.yml")) {
-            expand(
-                mapOf(
-                    "version" to inputs.properties["version"],
-                    "name" to modName,
-                    "description" to modDescription
-                )
-            )
+            expand(props)
         }
     }
 
@@ -77,7 +76,7 @@ hangarPublish {
         platforms {
             paper {
                 jar = tasks.shadowJar.flatMap { it.archiveFile }
-                platformVersions = listOf("1.21.x", "26.1.x", "26.2", "26.3")
+                platformVersions = (data.versions + data.versions26 + data.versions264).distinct()
                 dependencies {
                     hangar("PlaceholderAPI") {
                         required = false
@@ -87,7 +86,7 @@ hangarPublish {
 
             velocity {
                 jar = tasks.shadowJar.flatMap { it.archiveFile }
-                platformVersions = listOf("3.5.1")
+                platformVersions = listOf("3.5.1", "4.1.0", "4.2.0", "4.3.0", "4.4.0")
             }
         }
     }
@@ -100,6 +99,7 @@ modrinth {
     uploadFile.set(tasks.shadowJar)
     gameVersions.addAll(data.versions)
     gameVersions.addAll(data.versions26)
+    gameVersions.addAll(data.versions264)
     loaders.addAll("spigot", "paper", "purpur", "folia", "bungeecord", "velocity")
 
     versionName = data.name
