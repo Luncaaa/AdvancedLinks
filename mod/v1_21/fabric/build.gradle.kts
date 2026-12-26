@@ -31,22 +31,21 @@ dependencies {
 
 tasks {
     processResources {
-        inputs.property("version", project.version)
+        val props = mapOf(
+            "version" to project.version.toString(),
+            "loader_version" to fabricLoaderVersion,
+            "fabric_version" to fabricVersion,
+            "minecraft_version_range" to mcVersionRange,
+            "placeholder_api_version" to papiVersion,
+            "mod_id" to modId,
+            "mod_name" to modName,
+            "mod_description" to modDescription,
+            "mod_license" to modLicense
+        )
+        inputs.properties(props)
 
         filesMatching("fabric.mod.json") {
-            expand(
-                mapOf(
-                    "version" to inputs.properties["version"],
-                    "loader_version" to fabricLoaderVersion,
-                    "fabric_version" to fabricVersion,
-                    "minecraft_version_range" to mcVersionRange,
-                    "placeholder_api_version" to papiVersion,
-                    "mod_id" to modId,
-                    "mod_name" to modName,
-                    "mod_description" to modDescription,
-                    "mod_license" to modLicense
-                )
-            )
+            expand(props)
         }
     }
 

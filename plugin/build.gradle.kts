@@ -22,16 +22,15 @@ dependencies {
 
 tasks {
     processResources {
-        inputs.property("version", project.version)
+        val props = mapOf(
+            "version" to project.version.toString(),
+            "name" to modName,
+            "description" to modDescription
+        )
+        inputs.properties(props)
 
         filesMatching(listOf("plugin.yml", "paper-plugin.yml")) {
-            expand(
-                mapOf(
-                    "version" to inputs.properties["version"],
-                    "name" to modName,
-                    "description" to modDescription
-                )
-            )
+            expand(props)
         }
     }
 
