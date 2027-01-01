@@ -86,7 +86,7 @@ hangarPublish {
 
             velocity {
                 jar = tasks.shadowJar.flatMap { it.archiveFile }
-                platformVersions = listOf("3.5.1", "4.1.0", "4.2.0", "4.3.0", "4.4.0")
+                platformVersions = listOf("3.5.1", "4.0.0", "4.1.0", "4.1.1", "4.2.0", "4.2.1", "4.3.0", "4.3.1", "4.4.0", "4.4.1", "4.4.2")
             }
         }
     }
