@@ -8,7 +8,8 @@ val modName = project.property("mod_name") as String
 val modDescription = project.property("mod_description") as String
 val modLicense = project.property("mod_license") as String
 val neoVersion = project.property("neo_version") as String
-val mcVersionRange = project.property("minecraft_version_range") as String
+val mcMinVersion = project.property("minecraft_min_version") as String
+val mcMaxVersion = project.property("minecraft_max_version") as String
 
 configurations {
     getByName("compileClasspath").extendsFrom(common)
@@ -34,7 +35,8 @@ tasks {
         val props = mapOf(
             "version" to project.version.toString(),
             "neo_version" to neoVersion,
-            "minecraft_version_range" to mcVersionRange,
+            "minecraft_min_version" to mcMinVersion,
+            "minecraft_max_version" to mcMaxVersion,
             "mod_id" to modId,
             "mod_name" to modName,
             "mod_description" to modDescription,

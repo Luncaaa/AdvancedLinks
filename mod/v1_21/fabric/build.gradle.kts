@@ -9,7 +9,8 @@ val modDescription = project.property("mod_description") as String
 val modLicense = project.property("mod_license") as String
 val fabricLoaderVersion = project.property("fabric_loader_version") as String
 val fabricVersion = project.property("fabric_version") as String
-val mcVersionRange = project.property("minecraft_version_range") as String
+val mcMinVersion = project.property("minecraft_min_version") as String
+val mcMaxVersion = project.property("minecraft_max_version") as String
 val papiVersion = project.property("placeholder_api_version") as String
 
 configurations {
@@ -35,7 +36,8 @@ tasks {
             "version" to project.version.toString(),
             "loader_version" to fabricLoaderVersion,
             "fabric_version" to fabricVersion,
-            "minecraft_version_range" to mcVersionRange,
+            "minecraft_min_version" to mcMinVersion,
+            "minecraft_max_version" to mcMaxVersion,
             "placeholder_api_version" to papiVersion,
             "mod_id" to modId,
             "mod_name" to modName,

@@ -50,7 +50,7 @@ tasks {
     processResources {
         val props = listOf(
             "mod_id", "mod_name", "mod_description", "mod_license",
-            "minecraft_version_range", "neo_version", "forge_version",
+            "minecraft_min_version", "minecraft_max_version", "neo_version", "forge_version",
             "fabric_version", "loader_version", "placeholder_api_version"
         ).associateWith { prop(it) } + mapOf(
             "version" to project.version.toString()

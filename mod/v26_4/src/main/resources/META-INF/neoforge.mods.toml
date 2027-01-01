@@ -26,6 +26,6 @@ side = "SERVER"
 [[dependencies.${mod_id}]]
 modId = "minecraft"
 type = "required"
-versionRange = "${minecraft_version_range}"
+versionRange = "[${minecraft_min_version},${minecraft_max_version})"
 ordering = "NONE"
 side = "SERVER"
